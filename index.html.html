@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NK: AI agents in enterprise supply chains</title>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            abyss: '#040B1A',
+            navy: {
+              950: '#07122B',
+              900: '#0C1E45',
+              800: '#132D63',
+            },
+            cobalt: {
+              700: '#1D4ED8',
+              600: '#2563EB',
+              500: '#3B82F6',
+            },
+            cyanpulse: {
+              500: '#06B6D4',
+              400: '#22D3EE',
+              300: '#67E8F9',
+              100: '#CFFAFE',
+            },
+            ice: {
+              50: '#F4F9FF',
+              100: '#E6F1FF',
+              200: '#CBE2FF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =====================================================================
+       3D PERSPECTIVE, GLASSMORPHISM & LUMINOUS BLUE EFFECTS
+       ===================================================================== */
+    :root {
+      --glow-cyan: rgba(34, 211, 238, 0.45);
+      --glow-blue: rgba(37, 99, 235, 0.35);
+    }
+
+    body {
+      background-color: #F4F9FF;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 42%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 20% 78%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, #040B1A 0px, #07122B 680px, #EBF4FF 980px, #F4F9FF 100%);
+    }
+
+    /* Subtle 3D Isometric Perspective Grid Overlay for Light Sections */
+    .iso-grid-bg {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.055) 1px, transparent 1px);
+    }
+
+    /* 3D Perspective Stage & Spotlight Cards */
+    .perspective-stage {
+      perspective: 1200px;
+    }
+
+    .tilt-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tilt-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .tilt-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(56, 189, 248, 0.16),
+        transparent 45%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    .tilt-card-dark::before {
+      background: radial-gradient(
+        600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(34, 211, 238, 0.24),
+        transparent 45%
+      );
+    }
+
+    /* 3D Multi-Layered Elevation Shadows */
+    .shadow-3d-light {
+      box-shadow:
+        0 2px 4px rgba(7, 18, 43, 0.04),
+        0 12px 28px -6px rgba(13, 39, 92, 0.10),
+        0 28px 60px -15px rgba(37, 99, 235, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .shadow-3d-light:hover {
+      box-shadow:
+        0 4px 8px rgba(7, 18, 43, 0.06),
+        0 20px 40px -8px rgba(13, 39, 92, 0.16),
+        0 36px 72px -14px rgba(14, 165, 233, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .shadow-3d-dark {
+      box-shadow:
+        0 20px 50px -12px rgba(2, 8, 23, 0.75),
+        0 0 35px -5px rgba(34, 211, 238, 0.18),
+        inset 0 1px 0 rgba(186, 230, 253, 0.25);
+    }
+
+    /* 3D Tactile Button */
+    .btn-3d-primary {
+      background: linear-gradient(135deg, #2563EB 0%, #0284C7 50%, #0EA5E9 100%);
+      box-shadow:
+        0 4px 0 #0C2D6B,
+        0 12px 28px rgba(14, 165, 233, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn-3d-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow:
+        0 6px 0 #0C2D6B,
+        0 18px 36px rgba(34, 211, 238, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .btn-3d-primary:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #0C2D6B,
+        0 6px 16px rgba(14, 165, 233, 0.35);
+    }
+
+    /* Floating & Flow Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes chevronFlow {
+      0% { opacity: 0.25; transform: translateX(-4px); }
+      50% { opacity: 1; transform: translateX(0px); }
+      100% { opacity: 0.25; transform: translateX(4px); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverseSlow {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes dashStream {
+      to { stroke-dashoffset: -48; }
+    }
+
+    .animate-float-3d {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+
+    .animate-pulse-ring {
+      animation: pulseRing 4s ease-in-out infinite;
+    }
+
+    .animate-spin-hub {
+      transform-origin: 245px 135px;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .animate-spin-hub-rev {
+      transform-origin: 245px 135px;
+      animation: spinReverseSlow 18s linear infinite;
+    }
+
+    .animate-flow-line {
+      stroke-dasharray: 6 10;
+      animation: dashStream 2.4s linear infinite;
+    }
+
+    .animate-flow-line-amber {
+      stroke-dasharray: 5 11;
+      animation: dashStream 2.9s linear infinite;
+    }
+
+    .chevron-1 { animation: chevronFlow 2.2s infinite 0.0s; }
+    .chevron-2 { animation: chevronFlow 2.2s infinite 0.25s; }
+    .chevron-3 { animation: chevronFlow 2.2s infinite 0.5s; }
+    .chevron-4 { animation: chevronFlow 2.2s infinite 0.75s; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-cyan-400/30 selection:text-navy-950">
+
+  <!-- =====================================================================
+       1. STICKY FROSTED-GLASS TOP NAVIGATION
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-abyss/85 backdrop-blur-xl border-b border-sky-400/20 text-white">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- 3D Metallic-Blue Emblem + Exact Title -->
+      <a href="#" class="flex items-center gap-3.5 group focus:outline-none">
+        <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-navy-950 p-[1.5px] shadow-[0_0_20px_rgba(34,211,238,0.45)] group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[10px] bg-navy-950/90 flex items-center justify-center font-display font-extrabold text-xs tracking-wider text-cyan-300">
+            NK
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display text-xs sm:text-sm font-bold tracking-tight text-white group-hover:text-cyan-300 transition">
+            NK: AI agents in enterprise supply chains
+          </span>
+          <span class="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.18em] text-sky-300/75">
+            SAP Ariba • S/4HANA • Autonomous Agents
+          </span>
+        </div>
+      </a>
+
+      <!-- Quick-Jump Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#vision" class="px-3 py-2 rounded-lg text-sky-100/80 hover:text-white hover:bg-blue-500/15 transition">Vision</a>
+        <a href="#work" class="px-3 py-2 rounded-lg text-sky-100/80 hover:text-white hover:bg-blue-500/15 transition">Work</a>
+        <a href="#journey" class="px-3 py-2 rounded-lg text-sky-100/80 hover:text-white hover:bg-blue-500/15 transition">Journey</a>
+        <a href="#about" class="px-3 py-2 rounded-lg text-sky-100/80 hover:text-white hover:bg-blue-500/15 transition">About</a>
+        <a href="#contact" class="ml-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-[0_0_16px_rgba(14,165,233,0.45)] hover:brightness-110 transition">
+          Contact
+        </a>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" type="button" aria-label="Open Navigation" class="md:hidden p-2 rounded-lg border border-sky-400/30 bg-navy-900/70 text-sky-200 hover:text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-navy-950/95 backdrop-blur-xl border-b border-sky-400/20 px-6 py-4 space-y-2 text-sm font-medium text-sky-100">
+      <a href="#vision" class="block py-2 hover:text-cyan-300 mobile-link">Vision</a>
+      <a href="#work" class="block py-2 hover:text-cyan-300 mobile-link">Work</a>
+      <a href="#journey" class="block py-2 hover:text-cyan-300 mobile-link">Journey</a>
+      <a href="#about" class="block py-2 hover:text-cyan-300 mobile-link">About</a>
+      <a href="#contact" class="block py-2 text-cyan-300 font-bold mobile-link">Contact</a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. FULL-BLEED 3D AI HERO SECTION
+       Interactive 3D HTML5 Canvas Neural Constellation + Supply-Chain Architecture Topology Card
+       ===================================================================== -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-abyss via-navy-950 to-navy-900 text-white pt-10 pb-24 sm:pt-16 sm:pb-32 border-b border-sky-400/25">
+    <!-- Interactive 3D Neural Constellation & Light-Beam Canvas -->
+    <canvas id="ai-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <!-- Ambient Radial Blue & Cyan Depth Orbs -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full bg-blue-600/25 blur-[110px]"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-1/3 right-0 w-[520px] h-[520px] rounded-full bg-cyan-400/20 blur-[120px]"></div>
+
+    <!-- Decorative Data-Flow Chevrons -->
+    <div aria-hidden="true" class="pointer-events-none hidden lg:flex items-center gap-1.5 absolute top-10 left-8 font-mono text-xs tracking-widest text-cyan-300/60">
+      <span class="chevron-1">&gt;</span>
+      <span class="chevron-2">&gt;</span>
+      <span class="chevron-3">&gt;</span>
+      <span class="chevron-4">&gt;</span>
+      <span class="ml-2 text-[10px] uppercase tracking-[0.22em] text-sky-200/60">AUTONOMOUS SUPPLY ORCHESTRATION</span>
+    </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+        <!-- Left Column: Hero Headline, Exact Copy & 3D CTAs -->
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-950/80 border border-cyan-400/40 shadow-[0_0_20px_rgba(34,211,238,0.2)] mb-7">
+            <span class="w-2 h-2 rounded-full bg-cyan-300 animate-ping"></span>
+            <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
+              Enterprise Procurement × Applied AI
+            </span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.08] text-white">
+            I make AI work in
+            <span class="block mt-1 bg-gradient-to-r from-white via-sky-200 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(56,189,248,0.35)]">
+              enterprise supply chains.
+            </span>
+          </h1>
+
+          <p class="mt-7 text-base sm:text-lg leading-relaxed text-sky-100/85 max-w-2xl font-normal">
+            16+ years leading SAP Ariba and S/4HANA transformations for global pharma, mining, retail, oilfield services and public-sector clients. Now building the AI layer, starting with supplier onboarding.
+          </p>
+
+          <!-- 3D Primary & Secondary CTAs -->
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a href="mailto:nidhi.gaitonde@gmail.com"
+               class="btn-3d-primary inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl text-white font-display font-bold text-sm sm:text-base tracking-wide">
+              <svg class="w-4 h-4 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>Email me</span>
+            </a>
+
+            <a href="#work"
+               class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-sky-300/35 backdrop-blur-md shadow-[0_8px_24px_rgba(2,8,23,0.4)] transition">
+              <span>Explore My Work</span>
+              <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: 3D Holographic AI Supply-Chain Architecture Card (Inspired by attached architecture diagram) -->
+        <div class="lg:col-span-6 perspective-stage">
+          <div data-tilt class="tilt-card tilt-card-dark animate-float-3d rounded-3xl bg-gradient-to-br from-navy-900/90 via-navy-950/95 to-abyss/95 border border-cyan-400/40 p-5 sm:p-6 backdrop-blur-xl shadow-3d-dark">
+            <!-- Top Hologram Header -->
+            <div class="flex items-center justify-between pb-3.5 border-b border-sky-400/20">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#22D3EE]"></span>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
+                  3D AGENT TOPOLOGY
+                </span>
+              </div>
+            </div>
+
+            <!-- Interactive Supply Chain Signal-to-Execution Architecture Visualization -->
+            <div class="my-4 relative rounded-2xl bg-[#040B1A] border border-sky-400/30 overflow-hidden shadow-[inset_0_0_35px_rgba(6,182,212,0.12)]">
+              <svg id="supply-arch-svg" viewBox="0 0 540 275" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- Neon Cyan & Warm Amber-Gold Glow Filters -->
+                  <filter id="glow-cyan-strong" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="4.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="glow-amber-soft" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+
+                  <!-- Gradients for Neural & Execution Streams -->
+                  <linearGradient id="cyan-stream" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25" />
+                    <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#E0F2FE" stop-opacity="1" />
+                  </linearGradient>
+
+                  <linearGradient id="amber-stream" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.35" />
+                    <stop offset="55%" stop-color="#FBBF24" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#FEF3C7" stop-opacity="1" />
+                  </linearGradient>
+
+                  <linearGradient id="hub-core-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#67E8F9" />
+                    <stop offset="55%" stop-color="#0284C7" />
+                    <stop offset="100%" stop-color="#07122B" />
+                  </linearGradient>
+
+                  <radialGradient id="center-aura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.34" />
+                    <stop offset="55%" stop-color="#2563EB" stop-opacity="0.12" />
+                    <stop offset="100%" stop-color="#040B1A" stop-opacity="0" />
+                  </radialGradient>
+
+                  <radialGradient id="amber-aura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#040B1A" stop-opacity="0" />
+                  </radialGradient>
+
+                  <!-- Subtle Isometric Diamond Grid Pattern -->
+                  <pattern id="iso-diamond-grid" width="36" height="22" patternUnits="userSpaceOnUse">
+                    <path d="M 18 0 L 36 11 L 18 22 L 0 11 Z" fill="none" stroke="#38BDF8" stroke-opacity="0.09" stroke-width="0.7" />
+                  </pattern>
+                </defs>
+
+                <!-- 1. Dark Isometric Grid Background & Ambient Light Pools -->
+                <rect width="540" height="275" fill="#040B1A" />
+                <rect width="540" height="275" fill="url(#iso-diamond-grid)" />
+                <circle cx="245" cy="135" r="115" fill="url(#center-aura)" />
+                <circle cx="385" cy="135" r="95" fill="url(#amber-aura)" />
+
+                <!-- 2. LEFT ZONE: DATA SIGNALS (Neural Mesh & Flowing Particles converging into Architecture Portal) -->
+                <g id="data-signals-zone">
+                  <!-- Swirling Particle Cloud on Far Left -->
+                  <g opacity="0.85">
+                    <circle cx="16" cy="54" r="1.6" fill="#38BDF8" />
+                    <circle cx="24" cy="78" r="2.1" fill="#FBBF24" filter="url(#glow-amber-soft)" />
+                    <circle cx="14" cy="108" r="1.8" fill="#22D3EE" />
+                    <circle cx="26" cy="134" r="2.2" fill="#67E8F9" />
+                    <circle cx="18" cy="162" r="1.9" fill="#F59E0B" />
+                    <circle cx="28" cy="196" r="1.7" fill="#38BDF8" />
+                    <circle cx="20" cy="218" r="2.0" fill="#22D3EE" />
+                    <circle cx="38" cy="44" r="1.3" fill="#BAE6FD" />
+                    <circle cx="42" cy="226" r="1.5" fill="#FBBF24" />
+                  </g>
+
+                  <!-- Neural Mesh Interconnections (Layer 1 -> Layer 2 -> Concentric Portal) -->
+                  <g stroke-width="1" opacity="0.55">
+                    <!-- Cyan Neural Links -->
+                    <line x1="48" y1="58" x2="94" y2="74" stroke="#38BDF8" />
+                    <line x1="48" y1="58" x2="94" y2="112" stroke="#22D3EE" />
+                    <line x1="44" y1="98" x2="94" y2="74" stroke="#38BDF8" />
+                    <line x1="44" y1="98" x2="94" y2="112" stroke="#67E8F9" />
+                    <line x1="44" y1="98" x2="94" y2="154" stroke="#38BDF8" />
+                    <line x1="46" y1="138" x2="94" y2="112" stroke="#22D3EE" />
+                    <line x1="46" y1="138" x2="94" y2="154" stroke="#38BDF8" />
+                    <line x1="44" y1="178" x2="94" y2="154" stroke="#22D3EE" />
+                    <line x1="44" y1="178" x2="94" y2="194" stroke="#38BDF8" />
+                    <line x1="50" y1="214" x2="94" y2="194" stroke="#22D3EE" />
+
+                    <!-- Warm Amber-Gold Signal Links -->
+                    <line x1="48" y1="58" x2="94" y2="154" stroke="#FBBF24" stroke-opacity="0.55" />
+                    <line x1="46" y1="138" x2="94" y2="74" stroke="#F59E0B" stroke-opacity="0.6" />
+                    <line x1="46" y1="138" x2="94" y2="194" stroke="#FBBF24" stroke-opacity="0.6" />
+                    <line x1="50" y1="214" x2="94" y2="154" stroke="#F59E0B" stroke-opacity="0.55" />
+
+                    <!-- Layer 2 to Concentric Ring Portal -->
+                    <path d="M 94 74 C 122 74, 130 95, 152 104" fill="none" stroke="url(#amber-stream)" stroke-width="1.35" />
+                    <path d="M 94 112 C 120 112, 132 118, 148 122" fill="none" stroke="url(#cyan-stream)" stroke-width="1.45" />
+                    <path d="M 94 154 C 120 154, 132 148, 148 146" fill="none" stroke="url(#cyan-stream)" stroke-width="1.45" />
+                    <path d="M 94 194 C 122 194, 130 174, 152 164" fill="none" stroke="url(#amber-stream)" stroke-width="1.35" />
+                  </g>
+
+                  <!-- Animated Flowing Data Signal Pulses -->
+                  <path d="M 44 98 C 75 98, 115 116, 148 122" fill="none" stroke="#67E8F9" stroke-width="1.6" class="animate-flow-line" />
+                  <path d="M 46 138 C 82 138, 118 148, 148 146" fill="none" stroke="#FBBF24" stroke-width="1.5" class="animate-flow-line-amber" />
+
+                  <!-- Neural Nodes (Cyan & Warm Amber-Gold) -->
+                  <g>
+                    <!-- Layer 1 Nodes -->
+                    <circle cx="48" cy="58" r="3.2" fill="#38BDF8" stroke="#E0F2FE" stroke-width="0.9" />
+                    <circle cx="44" cy="98" r="3.6" fill="#FBBF24" stroke="#FEF3C7" stroke-width="0.9" filter="url(#glow-amber-soft)" />
+                    <circle cx="46" cy="138" r="3.8" fill="#22D3EE" stroke="#FFFFFF" stroke-width="1" filter="url(#glow-cyan-strong)" />
+                    <circle cx="44" cy="178" r="3.4" fill="#38BDF8" stroke="#E0F2FE" stroke-width="0.9" />
+                    <circle cx="50" cy="214" r="3.2" fill="#F59E0B" stroke="#FEF3C7" stroke-width="0.9" />
+
+                    <!-- Layer 2 Nodes -->
+                    <circle cx="94" cy="74" r="4.2" fill="#07122B" stroke="#FBBF24" stroke-width="1.8" filter="url(#glow-amber-soft)" />
+                    <circle cx="94" cy="74" r="1.7" fill="#FEF3C7" />
+
+                    <circle cx="94" cy="112" r="4.5" fill="#07122B" stroke="#22D3EE" stroke-width="1.9" filter="url(#glow-cyan-strong)" />
+                    <circle cx="94" cy="112" r="1.8" fill="#FFFFFF" />
+
+                    <circle cx="94" cy="154" r="4.5" fill="#07122B" stroke="#38BDF8" stroke-width="1.9" filter="url(#glow-cyan-strong)" />
+                    <circle cx="94" cy="154" r="1.8" fill="#FFFFFF" />
+
+                    <circle cx="94" cy="194" r="4.2" fill="#07122B" stroke="#FBBF24" stroke-width="1.8" filter="url(#glow-amber-soft)" />
+                    <circle cx="94" cy="194" r="1.7" fill="#FEF3C7" />
+                  </g>
+                </g>
+
+                <!-- 3. SUPPLY CHAIN ARCHITECTURE PORTAL (3D Perspective Concentric Turbine Ring) -->
+                <g id="architecture-portal-zone">
+                  <!-- Outer Elliptical 3D Perspective Rings -->
+                  <ellipse cx="164" cy="135" rx="22" ry="56" fill="none" stroke="#0284C7" stroke-opacity="0.45" stroke-width="1.5" />
+                  <ellipse cx="164" cy="135" rx="17" ry="45" fill="none" stroke="#22D3EE" stroke-width="2" stroke-dasharray="14 6 4 6" filter="url(#glow-cyan-strong)" />
+                  <ellipse cx="164" cy="135" rx="11" ry="31" fill="none" stroke="#BAE6FD" stroke-width="1.4" stroke-dasharray="8 5" />
+                  <ellipse cx="164" cy="135" rx="5.5" ry="15" fill="#0C1E45" stroke="#67E8F9" stroke-width="1.8" />
+                  <circle cx="164" cy="135" r="3.2" fill="#FFFFFF" filter="url(#glow-cyan-strong)" />
+
+                  <!-- Circuit Bus Connecting Portal to Central AI Decision Hub -->
+                  <g fill="none" stroke-linecap="round">
+                    <path d="M 176 105 L 198 105 L 210 117 L 222 117" stroke="#FBBF24" stroke-width="1.2" opacity="0.85" />
+                    <path d="M 180 123 L 220 123" stroke="#38BDF8" stroke-width="1.5" />
+                    <path d="M 168 135 L 218 135" stroke="#67E8F9" stroke-width="2.4" filter="url(#glow-cyan-strong)" />
+                    <path d="M 180 147 L 220 147" stroke="#38BDF8" stroke-width="1.5" />
+                    <path d="M 176 165 L 198 165 L 210 153 L 222 153" stroke="#FBBF24" stroke-width="1.2" opacity="0.85" />
+                  </g>
+                </g>
+
+                <!-- 4. CENTER: INTELLIGENT DECISIONS HUB (Concentric Glowing Cyan Ring + Circuit Pins) -->
+                <g id="intelligent-decisions-hub">
+                  <!-- Radial PCB Circuit Pins around Decision Core -->
+                  <g stroke="#38BDF8" stroke-width="1.2" opacity="0.8">
+                    <!-- Top Circuit Traces -->
+                    <polyline points="238,108 238,94 232,88" fill="none" />
+                    <circle cx="232" cy="88" r="1.8" fill="#67E8F9" />
+                    <polyline points="245,106 245,86" fill="none" />
+                    <circle cx="245" cy="86" r="2" fill="#FFFFFF" />
+                    <polyline points="252,108 252,94 258,88" fill="none" />
+                    <circle cx="258" cy="88" r="1.8" fill="#FBBF24" />
+
+                    <!-- Bottom Circuit Traces -->
+                    <polyline points="238,162 238,176 232,182" fill="none" />
+                    <circle cx="232" cy="182" r="1.8" fill="#FBBF24" />
+                    <polyline points="245,164 245,184" fill="none" />
+                    <circle cx="245" cy="184" r="2" fill="#FFFFFF" />
+                    <polyline points="252,162 252,176 258,182" fill="none" />
+                    <circle cx="258" cy="182" r="1.8" fill="#67E8F9" />
+                  </g>
+
+                  <!-- Rotating Outer Segmented Cyan Halo -->
+                  <g class="animate-spin-hub">
+                    <circle cx="245" cy="135" r="28" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-dasharray="16 7 4 7" opacity="0.9" />
+                  </g>
+
+                  <!-- Counter-Rotating Inner Segmented Ring -->
+                  <g class="animate-spin-hub-rev">
+                    <circle cx="245" cy="135" r="21" fill="none" stroke="#BAE6FD" stroke-width="1.5" stroke-dasharray="10 6" />
+                  </g>
+
+                  <!-- Core Glowing Ring & Semi-Circle Warm Amber Accent -->
+                  <circle cx="245" cy="135" r="15" fill="url(#hub-core-grad)" stroke="#67E8F9" stroke-width="2.2" filter="url(#glow-cyan-strong)" />
+                  <path d="M 245 120 A 15 15 0 0 1 245 150" fill="none" stroke="#FBBF24" stroke-width="2.2" filter="url(#glow-amber-soft)" />
+                  <circle cx="245" cy="135" r="7" fill="#040B1A" stroke="#E0F2FE" stroke-width="1.5" />
+                  <circle cx="245" cy="135" r="3" fill="#FFFFFF" filter="url(#glow-cyan-strong)" />
+                </g>
+
+                <!-- 5. RIGHT ZONE: LUMINOUS CIRCUIT PATHWAYS -> 4 CIRCULAR LOGISTICS EXECUTION NODES -->
+                <g id="execution-pathways-zone">
+                  <!-- Branching Glowing Pathways (Cyan + Warm Amber-Gold) -->
+                  <g fill="none" stroke-linecap="round">
+                    <!-- Branch 1: Road Freight (Truck) -->
+                    <path d="M 262 127 C 306 127, 316 42, 372 42 L 414 42" stroke="url(#cyan-stream)" stroke-width="2.2" filter="url(#glow-cyan-strong)" />
+                    <path d="M 264 123 C 302 123, 312 36, 372 36 L 408 36" stroke="url(#amber-stream)" stroke-width="1.3" />
+                    <path d="M 262 127 C 306 127, 316 42, 372 42 L 414 42" stroke="#FFFFFF" stroke-width="1.5" class="animate-flow-line" />
+
+                    <!-- Branch 2: Smart Warehousing (Warehouse) -->
+                    <path d="M 264 132 C 312 132, 326 102, 372 102 L 414 102" stroke="url(#amber-stream)" stroke-width="2.2" filter="url(#glow-amber-soft)" />
+                    <path d="M 264 130 C 310 130, 324 96, 372 96 L 408 96" stroke="url(#cyan-stream)" stroke-width="1.3" />
+                    <path d="M 264 132 C 312 132, 326 102, 372 102 L 414 102" stroke="#FEF3C7" stroke-width="1.4" class="animate-flow-line-amber" />
+
+                    <!-- Branch 3: Maritime Logistics (Cargo Ship) -->
+                    <path d="M 264 138 C 312 138, 326 168, 372 168 L 414 168" stroke="url(#cyan-stream)" stroke-width="2.2" filter="url(#glow-cyan-strong)" />
+                    <path d="M 264 140 C 310 140, 324 174, 372 174 L 408 174" stroke="url(#amber-stream)" stroke-width="1.3" />
+                    <path d="M 264 138 C 312 138, 326 168, 372 168 L 414 168" stroke="#FFFFFF" stroke-width="1.5" class="animate-flow-line" />
+
+                    <!-- Branch 4: Air Freight (Airplane) -->
+                    <path d="M 262 143 C 306 143, 316 228, 372 228 L 414 228" stroke="url(#amber-stream)" stroke-width="2.2" filter="url(#glow-amber-soft)" />
+                    <path d="M 264 147 C 302 147, 312 234, 372 234 L 408 234" stroke="url(#cyan-stream)" stroke-width="1.3" />
+                    <path d="M 262 143 C 306 143, 316 228, 372 228 L 414 228" stroke="#FEF3C7" stroke-width="1.4" class="animate-flow-line-amber" />
+                  </g>
+
+                  <!-- Outbound Arrow Chevrons -->
+                  <g fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="472,38 477,42 472,46" stroke="#67E8F9" />
+                    <line x1="458" y1="42" x2="476" y2="42" stroke="#38BDF8" />
+
+                    <polyline points="472,98 477,102 472,106" stroke="#FBBF24" />
+                    <line x1="458" y1="102" x2="476" y2="102" stroke="#F59E0B" />
+
+                    <polyline points="472,164 477,168 472,172" stroke="#67E8F9" />
+                    <line x1="458" y1="168" x2="476" y2="168" stroke="#38BDF8" />
+
+                    <polyline points="472,224 477,228 472,232" stroke="#FBBF24" />
+                    <line x1="458" y1="228" x2="476" y2="228" stroke="#F59E0B" />
+                  </g>
+
+                  <!-- NODE 1 (Top): TRUCK EXECUTION NODE -->
+                  <g class="exec-node cursor-pointer" data-node="Road Freight & Fleet Dispatch">
+                    <circle cx="436" cy="42" r="22" fill="#07122B" stroke="#22D3EE" stroke-width="1.8" filter="url(#glow-cyan-strong)" />
+                    <circle cx="436" cy="42" r="18" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1" />
+                    <!-- Crisp Truck Vector Icon -->
+                    <g transform="translate(424, 33)" fill="none" stroke="#E0F2FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="1" y="3" width="14" height="10" rx="1.5" />
+                      <path d="M15 6h4l3 3.5V13h-7V6z" />
+                      <circle cx="5.5" cy="14.5" r="2" fill="#07122B" stroke="#67E8F9" />
+                      <circle cx="18.5" cy="14.5" r="2" fill="#07122B" stroke="#67E8F9" />
+                    </g>
+                  </g>
+
+                  <!-- NODE 2: WAREHOUSE EXECUTION NODE -->
+                  <g class="exec-node cursor-pointer" data-node="Automated Fulfillment & Inventory">
+                    <circle cx="436" cy="102" r="22" fill="#07122B" stroke="#38BDF8" stroke-width="1.8" filter="url(#glow-cyan-strong)" />
+                    <circle cx="436" cy="102" r="18" fill="none" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1" />
+                    <!-- Crisp Warehouse Vector Icon -->
+                    <g transform="translate(424, 92)" fill="none" stroke="#E0F2FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 8L12 2l10 6v10H2V8z" />
+                      <rect x="7" y="10" width="10" height="8" stroke="#67E8F9" />
+                      <line x1="7" y1="14" x2="17" y2="14" stroke="#67E8F9" />
+                    </g>
+                  </g>
+
+                  <!-- NODE 3: CARGO SHIP EXECUTION NODE -->
+                  <g class="exec-node cursor-pointer" data-node="Global Ocean Freight & Port Routing">
+                    <circle cx="436" cy="168" r="22" fill="#07122B" stroke="#22D3EE" stroke-width="1.8" filter="url(#glow-cyan-strong)" />
+                    <circle cx="436" cy="168" r="18" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1" />
+                    <!-- Crisp Cargo Ship Vector Icon -->
+                    <g transform="translate(424, 158)" fill="none" stroke="#E0F2FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 13l2.5 4h15l2.5-4H2z" />
+                      <rect x="5" y="8" width="5" height="5" stroke="#67E8F9" />
+                      <rect x="10" y="6" width="5" height="7" stroke="#FBBF24" />
+                      <rect x="15" y="9" width="4" height="4" stroke="#67E8F9" />
+                      <path d="M1 19c2 1 4 1 6 0s4-1 6 0 4 1 6 0" stroke="#38BDF8" stroke-width="1.2" />
+                    </g>
+                  </g>
+
+                  <!-- NODE 4 (Bottom): AIRPLANE EXECUTION NODE -->
+                  <g class="exec-node cursor-pointer" data-node="Priority Air Cargo & Expediting">
+                    <circle cx="436" cy="228" r="22" fill="#07122B" stroke="#38BDF8" stroke-width="1.8" filter="url(#glow-cyan-strong)" />
+                    <circle cx="436" cy="228" r="18" fill="none" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1" />
+                    <!-- Crisp Airplane Vector Icon -->
+                    <g transform="translate(424, 216)" fill="none" stroke="#E0F2FE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2v18" />
+                      <path d="M3 12l9-4 9 4" stroke="#67E8F9" />
+                      <path d="M8 19l4-2 4 2" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 6. CRISP STAGE LABELS ALONG THE ARCHITECTURE FLOW -->
+                <g font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" letter-spacing="0.12em" text-anchor="middle">
+                  <text x="68" y="256" fill="#7DD3FC" opacity="0.85">DATA SIGNALS</text>
+                  <text x="164" y="256" fill="#BAE6FD" opacity="0.9">ARCHITECTURE</text>
+                  <text x="245" y="256" fill="#22D3EE">DECISION HUB</text>
+                  <text x="436" y="264" fill="#FDE68A" opacity="0.9">EXECUTION</text>
+                </g>
+              </svg>
+
+              <!-- Interactive Status Pill inside SVG frame -->
+              <div id="arch-node-readout" class="absolute top-2.5 left-3 px-2.5 py-1 rounded-md bg-navy-950/85 border border-cyan-400/30 font-mono text-[10px] text-cyan-200 backdrop-blur-sm pointer-events-none">
+                SIGNAL → DECISION → EXECUTION
+              </div>
+            </div>
+
+            <!-- 3D Depth Metric Strip -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="rounded-xl bg-blue-950/80 border border-sky-400/25 p-2.5">
+                <div class="font-display text-base sm:text-lg font-extrabold text-white">16+ Yrs</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-sky-300/80">SAP &amp; Ariba</div>
+              </div>
+              <div class="rounded-xl bg-blue-950/80 border border-sky-400/25 p-2.5">
+                <div class="font-display text-base sm:text-lg font-extrabold text-cyan-300">5 Sectors</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-sky-300/80">Global Scale</div>
+              </div>
+              <div class="rounded-xl bg-blue-950/80 border border-sky-400/25 p-2.5">
+                <div class="font-display text-base sm:text-lg font-extrabold text-amber-300">AI Layer</div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-sky-300/80">Live Agents</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MAIN CONTENT FLOW (3D Isometric Grid + Luminous Blue Cards on Ice White)
+       ===================================================================== -->
+  <div class="iso-grid-bg relative">
+    <main class="max-w-5xl mx-auto px-5 sm:px-8 py-16 sm:py-24 space-y-20 sm:space-y-24">
+
+      <!-- =================================================================
+           3. WHERE I'M HEADED (3D Elevated Vision Banner)
+           ================================================================= -->
+      <section id="vision" class="scroll-mt-24 perspective-stage">
+        <div data-tilt class="tilt-card rounded-3xl bg-white/90 backdrop-blur-xl border border-blue-200/90 p-7 sm:p-11 shadow-3d-light">
+          <!-- Decorative Corner Glow -->
+          <div aria-hidden="true" class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-sky-400/15 blur-3xl"></div>
+
+          <!-- Section Eyebrow -->
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+            <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-ice-100 border border-blue-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shadow-[0_0_10px_#2563EB]"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+                WHERE I’M HEADED
+              </span>
+            </div>
+          </div>
+
+          <!-- Exact Vision Headline -->
+          <h2 class="font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-extrabold tracking-tight text-navy-950 leading-[1.22]">
+            By 6 June 2027, I am AI Advisory Lead at Accenture, leading an AI supply chain practice, and I have grown from 1 AI build shipped to 3.
+          </h2>
+
+          <!-- Highlighted 3D Glass Callout Block with Glowing Electric-Blue Left Bar -->
+          <div class="mt-8 rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-blue-900 p-6 sm:p-7 text-white border border-sky-400/35 shadow-[0_14px_34px_-10px_rgba(12,30,69,0.5)] relative overflow-hidden">
+            <div aria-hidden="true" class="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-cyan-300 via-sky-400 to-blue-500 shadow-[0_0_16px_#22D3EE]"></div>
+            <div class="flex items-start gap-4 pl-2">
+              <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl bg-sky-400/15 border border-cyan-300/40 items-center justify-center text-cyan-300 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <p class="text-base sm:text-lg leading-relaxed text-sky-50 font-medium">
+                Autonomous supply chains where AI agents anticipate, orchestrate and optimize every step, so supply chains adapt in real time.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. MY WORK (Interactive 3D Perspective Tilt Project Cards)
+           ================================================================= -->
+      <section id="work" class="scroll-mt-24">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between flex-wrap gap-4 mb-9">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white border border-blue-200 shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 shadow-[0_0_10px_#06B6D4]"></span>
+            <span class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+              MY WORK
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 perspective-stage">
+
+          <!-- CARD 1: Supplier onboarding chatbot -->
+          <article data-tilt class="tilt-card rounded-3xl bg-white/95 backdrop-blur-xl border border-blue-200/90 p-7 sm:p-9 shadow-3d-light flex flex-col justify-between">
+            <div>
+              <!-- Card Top Tag & 3D Icon -->
+              <div class="flex items-center justify-between gap-3 mb-5">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-[0.15em] px-3 py-1 rounded-lg bg-blue-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.3)]">
+                  AI BUILD 01
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-ice-100 border border-blue-200 flex items-center justify-center text-blue-700">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                  </svg>
+                </div>
+              </div>
+
+              <h3 class="font-display text-2xl font-extrabold text-navy-950 tracking-tight">
+                Supplier onboarding chatbot
+              </h3>
+
+              <dl class="mt-6 space-y-5">
+                <div class="rounded-2xl bg-ice-50/90 border border-blue-100 p-4">
+                  <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
+                    PROBLEM
+                  </dt>
+                  <dd class="mt-1.5 text-sm sm:text-base leading-relaxed text-slate-700">
+                    Suppliers submit their core master data through long forms, and procurement teams chase corrections.
+                  </dd>
+                </div>
+
+                <div class="rounded-2xl bg-ice-50/90 border border-blue-100 p-4">
+                  <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
+                    WHAT I DID
+                  </dt>
+                  <dd class="mt-1.5 text-sm sm:text-base leading-relaxed text-slate-700">
+                    Built a chatbot that collects supplier information conversationally.
+                  </dd>
+                </div>
+
+                <div class="rounded-2xl bg-gradient-to-r from-ice-100 to-sky-50 border border-sky-300/80 p-4">
+                  <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-800">
+                    CHECK IT
+                  </dt>
+                  <dd class="mt-1.5 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-sm sm:text-base font-medium text-navy-900">
+                      Demo coming soon.
+                    </span>
+                    <button id="open-demo-modal" type="button"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-navy-950 text-cyan-300 hover:bg-blue-700 hover:text-white font-mono text-xs font-semibold shadow-sm transition">
+                      <span>Preview Agent Flow</span>
+                      <span>→</span>
+                    </button>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Takeaway Footer -->
+            <div class="mt-6 pt-5 border-t border-blue-100">
+              <div class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-cyan-700">
+                TAKEAWAY
+              </div>
+              <p class="mt-1 text-sm sm:text-base font-semibold text-navy-900 leading-relaxed">
+                Supplier data capture works better as a conversation than a form.
+              </p>
+            </div>
+          </article>
+
+          <!-- CARD 2: Enterprise procurement and supply chain transformations -->
+          <article data-tilt class="tilt-card rounded-3xl bg-white/95 backdrop-blur-xl border border-blue-200/90 p-7 sm:p-9 shadow-3d-light flex flex-col justify-between">
+            <div>
+              <!-- Card Top Tag & 3D Icon -->
+              <div class="flex items-center justify-between gap-3 mb-5">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-[0.15em] px-3 py-1 rounded-lg bg-navy-900 text-cyan-300 border border-sky-400/30 shadow-sm">
+                  ENTERPRISE DOMAIN
+                </span>
+                <div class="w-10 h-10 rounded-xl bg-ice-100 border border-blue-200 flex items-center justify-center text-blue-700">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                  </svg>
+                </div>
+              </div>
+
+              <h3 class="font-display text-2xl font-extrabold text-navy-950 tracking-tight">
+                Enterprise procurement and supply chain transformations
+              </h3>
+
+              <dl class="mt-6 space-y-5">
+                <div class="rounded-2xl bg-ice-50/90 border border-blue-100 p-4">
+                  <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
+                    PROBLEM
+                  </dt>
+                  <dd class="mt-1.5 text-sm sm:text-base leading-relaxed text-slate-700">
+                    Global companies running procurement on fragmented, legacy systems.
+                  </dd>
+                </div>
+
+                <div class="rounded-2xl bg-ice-50/90 border border-blue-100 p-4">
+                  <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
+                    WHAT I DID
+                  </dt>
+                  <dd class="mt-1.5 text-sm sm:text-base leading-relaxed text-slate-700">
+                    Led design, testing and go-live of SAP Ariba and S/4HANA programs for a Swiss pharma leader, a Swedish furniture retailer, a Canadian mining company and an oilfield services company, across roles from functional consultant to program manager. Client names are kept private.
+                  </dd>
+                </div>
+
+                <div class="rounded-2xl bg-gradient-to-r from-ice-100 to-sky-50 border border-sky-300/80 p-4">
+                  <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-800">
+                    CHECK IT
+                  </dt>
+                  <dd class="mt-1.5">
+                    <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 font-display font-bold text-sm sm:text-base text-blue-700 underline decoration-sky-400 decoration-2 underline-offset-4 hover:text-navy-950 transition">
+                      <span>See my LinkedIn profile</span>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12" />
+                      </svg>
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Takeaway Footer -->
+            <div class="mt-6 pt-5 border-t border-blue-100">
+              <div class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-cyan-700">
+                TAKEAWAY
+              </div>
+              <p class="mt-1 text-sm sm:text-base font-semibold text-navy-900 leading-relaxed">
+                I know where enterprise procurement breaks, which is where AI agents will have to work.
+              </p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. JOURNEY LOG (3D Luminous Timeline)
+           ================================================================= -->
+      <section id="journey" class="scroll-mt-24">
+        <div class="rounded-3xl bg-white/95 backdrop-blur-xl border border-blue-200/90 p-7 sm:p-11 shadow-3d-light">
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-8">
+            <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-ice-100 border border-blue-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shadow-[0_0_10px_#2563EB]"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+                JOURNEY LOG
+              </span>
+            </div>
+            <span class="font-mono text-xs text-blue-700 font-medium">
+              Updated as I build.
+            </span>
+          </div>
+
+          <!-- Luminous Vertical Beam Timeline -->
+          <div class="relative pl-8 sm:pl-10 ml-2 space-y-8">
+            <!-- Glowing Gradient Track -->
+            <div aria-hidden="true" class="absolute left-0 top-2 bottom-2 w-1 rounded-full bg-gradient-to-b from-cyan-400 via-blue-600 to-sky-200 shadow-[0_0_14px_rgba(14,165,233,0.5)]"></div>
+
+            <!-- Milestone 1 -->
+            <div class="relative rounded-2xl bg-ice-50/90 border border-blue-100 p-5 sm:p-6 hover:border-sky-300 transition">
+              <span aria-hidden="true" class="animate-pulse-ring absolute -left-[39px] sm:-left-[47px] top-6 w-4 h-4 rounded-full bg-white border-[3px] border-blue-600 shadow-[0_0_16px_#22D3EE]"></span>
+              <div class="font-mono text-xs font-bold uppercase tracking-[0.15em] text-blue-700">
+                3 DEC 2026
+              </div>
+              <p class="mt-1.5 text-base sm:text-lg font-semibold text-navy-950">
+                Started the 72-hour build and defined my North Star.
+              </p>
+            </div>
+
+            <!-- Milestone 2 -->
+            <div class="relative rounded-2xl bg-ice-50/90 border border-blue-100 p-5 sm:p-6 hover:border-sky-300 transition">
+              <span aria-hidden="true" class="animate-pulse-ring absolute -left-[39px] sm:-left-[47px] top-6 w-4 h-4 rounded-full bg-white border-[3px] border-cyan-500 shadow-[0_0_16px_#22D3EE]"></span>
+              <div class="font-mono text-xs font-bold uppercase tracking-[0.15em] text-blue-700">
+                5 DEC 2026
+              </div>
+              <p class="mt-1.5 text-base sm:text-lg font-semibold text-navy-950">
+                Starting 100xEngineers to build AI skills.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           6. ABOUT (3D Holographic Profile Card)
+           ================================================================= -->
+      <section id="about" class="scroll-mt-24 perspective-stage">
+        <div data-tilt class="tilt-card rounded-3xl bg-white/95 backdrop-blur-xl border border-blue-200/90 p-7 sm:p-11 shadow-3d-light">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-ice-100 border border-blue-200 mb-8">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shadow-[0_0_10px_#2563EB]"></span>
+            <span class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-blue-800">
+              ABOUT
+            </span>
+          </div>
+
+          <div class="flex flex-col md:flex-row items-start gap-7 sm:gap-9">
+            <!-- 3D Floating Orbital NK Monogram Badge -->
+            <div class="relative shrink-0">
+              <div aria-hidden="true" class="absolute -inset-2 rounded-full bg-gradient-to-tr from-blue-600 via-cyan-400 to-sky-200 opacity-45 blur-md"></div>
+              <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-navy-950 via-navy-900 to-blue-800 border-2 border-cyan-300/80 shadow-[0_12px_28px_rgba(14,165,233,0.35)] flex flex-col items-center justify-center text-white">
+                <span class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-b from-white to-cyan-200 bg-clip-text text-transparent">
+                  NK
+                </span>
+                <span class="font-mono text-[9px] uppercase tracking-[0.2em] text-cyan-300/90">
+                  AI × SCM
+                </span>
+              </div>
+            </div>
+
+            <!-- Full Exact Bio -->
+            <div class="space-y-5">
+              <p class="text-base sm:text-[1.08rem] leading-[1.8] text-slate-700">
+                I am a procurement transformation leader with 16+ years of experience in SAP Ariba Source-to-Pay, Supplier Management and S/4HANA. I have worked as a functional consultant, project manager, BAU lead and program manager, both offshore and onshore, for clients across pharma, mining, energy, retail and oilfield services. I hold an MBA in Marketing and Finance and an engineering degree in Instrumentation and Control. Now I am applying that depth to AI agents for supply chains.
+              </p>
+
+              <!-- Credential Pills -->
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-3 py-1 rounded-lg bg-ice-100 border border-blue-200 font-mono text-xs font-semibold text-navy-900">
+                  SAP Ariba S2P &amp; SLP
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-ice-100 border border-blue-200 font-mono text-xs font-semibold text-navy-900">
+                  SAP S/4HANA
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-ice-100 border border-blue-200 font-mono text-xs font-semibold text-navy-900">
+                  MBA (Marketing &amp; Finance)
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-ice-100 border border-blue-200 font-mono text-xs font-semibold text-navy-900">
+                  B.E. Instrumentation &amp; Control
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. CONTACT (Full-Width Deep Navy & Electric Blue 3D Footer Card)
+           ================================================================= -->
+      <section id="contact" class="scroll-mt-24 perspective-stage">
+        <div data-tilt class="tilt-card tilt-card-dark rounded-3xl bg-gradient-to-br from-abyss via-navy-950 to-blue-950 border border-cyan-400/40 p-8 sm:p-12 text-white shadow-3d-dark relative overflow-hidden">
+          <!-- Ambient Light Beams in Card Background -->
+          <div aria-hidden="true" class="pointer-events-none absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-cyan-400/20 blur-3xl"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute -left-16 -top-16 w-72 h-72 rounded-full bg-blue-600/25 blur-3xl"></div>
+
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-950/90 border border-cyan-400/40 mb-6">
+              <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#22D3EE]"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-cyan-200">
+                CONTACT
+              </span>
+            </div>
+
+            <p class="font-sans text-sm font-semibold text-sky-100 leading-relaxed">
+              Email me at
+              <a href="mailto:nidhi.gaitonde@gmail.com"
+                 class="text-cyan-300 underline decoration-sky-400 decoration-1 underline-offset-4 hover:text-white transition break-all">
+                nidhi.gaitonde@gmail.com
+              </a>
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-4">
+              <a href="mailto:nidhi.gaitonde@gmail.com"
+                 class="btn-3d-primary inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl text-white font-display font-bold text-sm sm:text-base">
+                <svg class="w-4 h-4 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span>Email me</span>
+              </a>
+
+              <button id="copy-email-btn"
+                      type="button"
+                      class="inline-flex items-center gap-2 px-5 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-sky-100 hover:text-white font-semibold text-sm border border-sky-300/35 backdrop-blur-md transition">
+                <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                </svg>
+                <span id="copy-email-label">Copy email</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="bg-abyss text-sky-200/70 py-7 border-t border-sky-400/20">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+        <span class="font-display font-semibold text-white">NK: AI agents in enterprise supply chains</span>
+      </div>
+      <span class="font-mono text-sky-300/75">
+        Enterprise Procurement × Applied AI
+      </span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       INTERACTIVE SUPPLIER ONBOARDING CHATBOT PREVIEW MODAL
+       ===================================================================== -->
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-abyss/80 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-3xl bg-navy-950 border border-cyan-400/45 shadow-3d-dark text-white overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-navy-900 border-b border-sky-400/25 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-300 animate-pulse"></span>
+          <span class="font-display font-bold text-sm text-white">Supplier Onboarding Agent (Concept Preview)</span>
+        </div>
+        <button id="close-demo-modal" type="button" aria-label="Close Preview" class="p-1.5 rounded-lg text-sky-200 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Simulated Conversational Master-Data Capture -->
+      <div id="chat-feed" class="p-6 space-y-4 max-h-80 overflow-y-auto text-sm">
+        <div class="flex items-start gap-3">
+          <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-mono text-[10px] font-bold shrink-0">AI</div>
+          <div class="rounded-2xl rounded-tl-none bg-navy-900 border border-sky-400/25 p-3.5 text-sky-100 leading-relaxed">
+            Welcome! Instead of a 40-field vendor registration form, I’ll verify your entity details conversationally. What is your company’s registered legal name and country of tax residence?
+          </div>
+        </div>
+        <div class="flex items-start justify-end gap-3">
+          <div class="rounded-2xl rounded-tr-none bg-blue-600/90 border border-cyan-300/40 p-3.5 text-white leading-relaxed">
+            Nordic Precision Components AB, registered in Sweden.
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-mono text-[10px] font-bold shrink-0">AI</div>
+          <div class="rounded-2xl rounded-tl-none bg-navy-900 border border-sky-400/25 p-3.5 text-sky-100 leading-relaxed">
+            Validated Swedish Org. Nr &amp; EU VAT structure for SAP Ariba SLP. Next, please confirm your primary settlement currency (SEK / EUR) and IBAN prefix so I can pre-populate your remittance profile.
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-navy-900/70 border-t border-sky-400/20 flex items-center justify-between gap-3">
+        <span class="font-mono text-[11px] text-cyan-300">Full interactive demo coming soon.</span>
+        <button id="close-demo-modal-btn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner"
+       role="status"
+       aria-live="polite"
+       class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-navy-950 text-white text-xs sm:text-sm font-medium border border-cyan-400/50 shadow-[0_10px_30px_rgba(14,165,233,0.35)]">
+    <span class="w-2 h-2 rounded-full bg-cyan-300"></span>
+    <span id="toast-message">Copied nidhi.gaitonde@gmail.com to clipboard</span>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: 3D NEURAL CONSTELLATION CANVAS, INTERACTIVE NODES & UI ACTIONS
+       ===================================================================== -->
+  <script>
+    // 1. Mobile Navigation Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu && mobileMenu.classList.add('hidden'));
+    });
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    // 2. Mouse-Hover Radial Spotlight Glow
+    const tiltCards = document.querySelectorAll('[data-tilt]');
+    tiltCards.forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+    });
+
+    // 3. Interactive Execution Node Hover Readout in Supply Chain Architecture SVG
+    const execNodes = document.querySelectorAll('.exec-node');
+    const archReadout = document.getElementById('arch-node-readout');
+    if (execNodes.length && archReadout) {
+      execNodes.forEach((node) => {
+        node.addEventListener('mouseenter', () => {
+          const label = node.getAttribute('data-node') || 'EXECUTION NODE';
+          archReadout.textContent = `AGENT DISPATCH → ${label.toUpperCase()}`;
+          archReadout.classList.add('border-amber-300/60', 'text-amber-200');
+          archReadout.classList.remove('border-cyan-400/30', 'text-cyan-200');
+        });
+        node.addEventListener('mouseleave', () => {
+          archReadout.textContent = 'SIGNAL → DECISION → EXECUTION';
+          archReadout.classList.remove('border-amber-300/60', 'text-amber-200');
+          archReadout.classList.add('border-cyan-400/30', 'text-cyan-200');
+        });
+      });
+    }
+
+    // 4. Ambient Hero Background 3D Neural Constellation Canvas
+    (function initHeroBackgroundCanvas() {
+      const canvas = document.getElementById('ai-3d-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const particles = Array.from({ length: 42 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.00035,
+        vy: (Math.random() - 0.5) * 0.00035,
+        r: 1.2 + Math.random() * 1.8,
+        amber: i % 5 === 0
+      }));
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > 1) p.vx *= -1;
+          if (p.y < 0 || p.y > 1) p.vy *= -1;
+
+          const px = p.x * width;
+          const py = p.y * height;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const qx = q.x * width;
+            const qy = q.y * height;
+            const dist = Math.hypot(px - qx, py - qy);
+            if (dist < 145) {
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(qx, qy);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 145) * 0.14})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.amber ? 'rgba(251, 191, 36, 0.55)' : 'rgba(103, 232, 249, 0.55)';
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+
+    // 5. Supplier Onboarding Chatbot Preview Modal Controls
+    const demoModal = document.getElementById('demo-modal');
+    const openDemoBtn = document.getElementById('open-demo-modal');
+    const closeDemoBtn = document.getElementById('close-demo-modal');
+    const closeDemoFooterBtn = document.getElementById('close-demo-modal-btn');
+
+    function openModal() {
+      if (!demoModal) return;
+      demoModal.classList.remove('hidden');
+      demoModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      if (!demoModal) return;
+      demoModal.classList.add('hidden');
+      demoModal.classList.remove('flex');
+    }
+
+    if (openDemoBtn) openDemoBtn.addEventListener('click', openModal);
+    if (closeDemoBtn) closeDemoBtn.addEventListener('click', closeModal);
+    if (closeDemoFooterBtn) closeDemoFooterBtn.addEventListener('click', closeModal);
+    if (demoModal) {
+      demoModal.addEventListener('click', (e) => {
+        if (e.target === demoModal) closeModal();
+      });
+    }
+
+    // 6. Copy Email to Clipboard + Toast Banner
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    const copyEmailLabel = document.getElementById('copy-email-label');
+    const toastBanner = document.getElementById('toast-banner');
+    let toastTimer = null;
+
+    function showToast() {
+      if (!toastBanner) return;
+      toastBanner.classList.remove('hidden');
+      toastBanner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.classList.add('hidden');
+        toastBanner.classList.remove('flex');
+      }, 3000);
+    }
+
+    if (copyEmailBtn) {
+      copyEmailBtn.addEventListener('click', () => {
+        const email = 'nidhi.gaitonde@gmail.com';
+        const textarea = document.createElement('textarea');
+        textarea.value = email;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Fallback handled silently
+        }
+        document.body.removeChild(textarea);
+
+        if (copyEmailLabel) {
+          copyEmailLabel.textContent = 'Copied!';
+          setTimeout(() => {
+            copyEmailLabel.textContent = 'Copy email';
+          }, 2500);
+        }
+        showToast();
+      });
+    }
+  </script>
+</body>
+</html>
